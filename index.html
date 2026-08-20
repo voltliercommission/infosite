@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltlier Commissions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg: #12151b;
+  --bg-2: #181c24;
+  --ink: #e8eef6;
+  --mute: #8b97a8;
+  --line: #2c3340;
+  --blue: #3d7eff;
+  --ice: #8ec8ff;
+  --glow: rgba(61, 126, 255, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.glow {
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+  width: 42vw;
+  height: 42vw;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+}
+
+.glow-a {
+  top: -12vw;
+  right: -8vw;
+  background: #2b5ad4;
+}
+
+.glow-b {
+  bottom: -16vw;
+  left: -10vw;
+  background: #1a3f8a;
+}
+
+.scan {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(142, 200, 255, 0.04) 50%,
+    transparent 100%
+  );
+  background-size: 100% 220%;
+  animation: scan 9s linear infinite;
+}
+
+@keyframes scan {
+  from { background-position: 0 -120%; }
+  to { background-position: 0 220%; }
+}
+
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+}
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.3rem 2rem;
+  backdrop-filter: blur(14px);
+  background: rgba(18, 21, 27, 0.55);
+  border-bottom: 1px solid rgba(44, 51, 64, 0.8);
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.bolt {
+  width: 8px;
+  height: 8px;
+  background: var(--ice);
+  box-shadow: 0 0 12px var(--ice);
+}
+
+.mark-sub {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.progress {
+  margin-left: auto;
+  width: min(240px, 30vw);
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  width: 14%;
+  background: linear-gradient(90deg, var(--blue), var(--ice));
+  box-shadow: 0 0 12px var(--blue);
+  transition: width 0.35s ease;
+}
+
+.dots {
+  position: fixed;
+  right: 1.4rem;
+  top: 50%;
+  z-index: 6;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.dots a {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  border: 1px solid var(--mute);
+  background: transparent;
+  text-decoration: none;
+  position: relative;
+  transition: 0.2s ease;
+}
+
+.dots a span {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.dots a:hover span,
+.dots a.is-active span {
+  opacity: 1;
+}
+
+.dots a.is-active {
+  background: var(--ice);
+  border-color: var(--ice);
+  box-shadow: 0 0 10px var(--ice);
+}
+
+.slide {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 7.5rem 8vw 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.5vw;
+  align-items: center;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  margin-bottom: 1.4rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.55rem;
+  border: 1px solid var(--line);
+  background: rgba(24, 28, 36, 0.7);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 10px var(--ice);
+  animation: blink 1.8s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.kicker {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ice);
+  margin-bottom: 1.1rem;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+h1 {
+  font-size: clamp(3.2rem, 10vw, 8rem);
+}
+
+h1 .word {
+  display: block;
+}
+
+h1 .accent {
+  color: var(--ice);
+  text-shadow: 0 0 40px var(--glow);
+}
+
+h2 {
+  font-size: clamp(2.1rem, 5vw, 4.1rem);
+}
+
+.lede {
+  max-width: 28rem;
+  margin-top: 1.5rem;
+  font-size: 1.12rem;
+  font-weight: 400;
+  color: var(--mute);
+}
+
+.hint {
+  margin-top: 3rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.hint::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 2.1rem;
+  margin: 0 0.8rem -0.5rem 0;
+  background: var(--ice);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(0.5); opacity: 0.35; }
+}
+
+.panel {
+  max-width: 36rem;
+  padding: 1.6rem 1.5rem;
+  background: rgba(24, 28, 36, 0.72);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(142, 200, 255, 0.04), 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.panel p {
+  font-size: 1.05rem;
+  color: #c5d0de;
+  margin-bottom: 1.25rem;
+}
+
+ul {
+  list-style: none;
+  display: grid;
+  gap: 0.8rem;
+}
+
+li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 6px;
+  height: 6px;
+  background: var(--blue);
+  box-shadow: 0 0 8px var(--blue);
+}
+
+.plain li::before {
+  background: var(--ice);
+}
+
+.amount {
+  font-size: clamp(4.6rem, 12vw, 8.8rem);
+  line-height: 0.82;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  color: var(--ice);
+  text-shadow: 0 0 48px var(--glow);
+  margin: 0.15rem 0 0.55rem;
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--mute);
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 1.5rem;
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.15rem;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  background: rgba(24, 28, 36, 0.8);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-card span {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.contact-card strong {
+  font-weight: 500;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.contact-card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 0 24px var(--glow);
+}
+
+.foot {
+  max-width: 36rem;
+  font-size: 0.95rem;
+  color: var(--mute);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+
+.tags span {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ice);
+  border: 1px solid var(--line);
+  padding: 0.32rem 0.55rem;
+  background: rgba(24, 28, 36, 0.65);
+}
+
+.side {
+  max-width: 28rem;
+  margin-top: 1.2rem;
+  font-size: 1.02rem;
+  color: var(--mute);
+}
+
+.mini {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+  margin: 0.2rem 0 0.7rem;
+}
+
+.cards {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+
+.cards.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cards.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cards article {
+  padding: 1.3rem 1.2rem;
+  background: rgba(24, 28, 36, 0.72);
+  border: 1px solid var(--line);
+}
+
+.cards article span {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.cards h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+  margin: 0.7rem 0 0.55rem;
+}
+
+.cards p {
+  font-size: 0.95rem;
+  color: #c5d0de;
+}
+
+.cards p + p {
+  margin-top: 0.7rem;
+}
+
+.cards ul {
+  margin-top: 0.9rem;
+}
+
+.compare article.featured {
+  border-color: var(--blue);
+  box-shadow: 0 0 28px var(--glow);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+
+.steps article {
+  padding-top: 0.4rem;
+  border-top: 2px solid var(--blue);
+}
+
+.steps span {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--ice);
+}
+
+.steps h3 {
+  font-size: 1.15rem;
+  margin: 0.55rem 0 0.45rem;
+}
+
+.steps p {
+  font-size: 0.92rem;
+  color: #c5d0de;
+}
+
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.4rem;
+  margin-top: 1.6rem;
+}
+
+.faq div {
+  padding: 1.15rem 1.1rem;
+  border: 1px solid var(--line);
+  background: rgba(24, 28, 36, 0.72);
+}
+
+.faq h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.45rem;
+}
+
+.faq p {
+  font-size: 0.92rem;
+  color: #c5d0de;
+}
+
+.contact-lede {
+  margin-top: 1rem;
+  max-width: 34rem;
+}
+
+@media (max-width: 980px) {
+  .cards.three,
+  .steps,
+  .faq,
+  .split,
+  .contact-grid,
+  .cards.two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .slide {
+    padding: 6.5rem 1.25rem 5.2rem;
+    justify-content: flex-start;
+  }
+
+  .dots {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 90vw;
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: 0.85rem;
+    transform: translateX(-50%);
+  }
+
+  .dots a span {
+    display: none;
+  }
+
+  .progress {
+    display: none;
+  }
+
+  .panel {
+    padding: 1.2rem 1rem;
+  }
+
+  h2 {
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="mark" href="#hero">
+      <span class="bolt"></span>
+      Voltlier
+    </a>
+    <p class="mark-sub">Commissions</p>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </header>
+
+  <nav class="dots" aria-label="Slides">
+    <a href="#hero" data-slide="hero" class="is-active"><span>Intro</span></a>
+    <a href="#work" data-slide="work"><span>Work</span></a>
+    <a href="#fit" data-slide="fit"><span>Fit</span></a>
+    <a href="#spark" data-slide="spark"><span>$1</span></a>
+    <a href="#charge" data-slide="charge"><span>$3</span></a>
+    <a href="#surge" data-slide="surge"><span>$5</span></a>
+    <a href="#compare" data-slide="compare"><span>Tiers</span></a>
+    <a href="#fixes" data-slide="fixes"><span>Fixes</span></a>
+    <a href="#process" data-slide="process"><span>Flow</span></a>
+    <a href="#files" data-slide="files"><span>Files</span></a>
+    <a href="#rules" data-slide="rules"><span>Rules</span></a>
+    <a href="#cancel" data-slide="cancel"><span>Cancel</span></a>
+    <a href="#faq" data-slide="faq"><span>FAQ</span></a>
+    <a href="#contact" data-slide="contact"><span>Pay</span></a>
+  </nav>
+
+  <main>
+    <section class="slide" id="hero">
+      <p class="status"><i></i> Slots open</p>
+      <p class="kicker">01 / intro</p>
+      <h1>
+        <span class="word">Voltlier</span>
+        <span class="word accent">Commissions</span>
+      </h1>
+      <p class="lede">Custom websites, browser games, and tools — built to order, like an art slot. You describe the job, I send demos, you pay, then you get the full files.</p>
+      <div class="tags">
+        <span>Sites</span>
+        <span>Class work</span>
+        <span>Games</span>
+        <span>Tools</span>
+        <span>Python</span>
+        <span>Heavy builds</span>
+        <span>Bug fixes</span>
+      </div>
+      <p class="hint">Scroll to move through the deck</p>
+    </section>
+
+    <section class="slide split" id="work">
+      <div>
+        <p class="kicker">02 / studio</p>
+        <h2>You request it.<br />I build it.</h2>
+        <p class="side">I’m a one-person commission shop. Not an agency, not a marketplace. One slot at a time so the work stays focused.</p>
+      </div>
+      <div class="panel">
+        <p>Same setup as an artist commission. You describe the problem and send whatever files you already have. I send videos, pictures, and demos of a part of it first. After you pay, you get the full files and instructions. Start with HTML, CSS, and JavaScript. Bigger jobs can grow into Python, servers, and tools that actually run.</p>
+        <ul class="plain">
+          <li>Info sites, portfolios, landing pages, and showcases</li>
+          <li>School and college projects — class demos and assignment sites</li>
+          <li>Browser games you can play in a tab — no install</li>
+          <li>Interactive tools, dashboards, and small platforms</li>
+          <li>Python backends, APIs, and custom systems</li>
+          <li>Edits and bug fixes on files you already have</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" id="fit">
+      <p class="kicker">03 / who this is for</p>
+      <h2>If you can describe it,<br />I can probably make it.</h2>
+      <div class="cards three">
+        <article>
+          <span>01</span>
+          <h3>You need a page up</h3>
+          <p>A bio, a class site, a college project, a link-in-bio that’s actually a page, or a simple game to send friends. $1 Spark is enough.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>You need it to do things</h3>
+          <p>Tabs, saves, scores, dashboards, lots of screens. Not a poster — a product. That’s $3 Charge.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>You need it huge</h3>
+          <p>A server, live data, or a super heavy build — big platforms, deep systems, the kind of project that has a lot of parts. That’s $5 Surge.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide split price" id="spark">
+      <div>
+        <p class="kicker">04 / spark</p>
+        <p class="amount">$1</p>
+        <h2>Simple sites,<br />games, and class work</h2>
+        <p class="side">One job. One look. Ships fast. Good for personal pages, tiny games, and school or college projects you can turn in or present.</p>
+      </div>
+      <div class="panel">
+        <p>Clean, one-purpose pages and short games — including homework demos, class sites, and college project write-ups that need to look finished.</p>
+        <p class="mini">Includes</p>
+        <ul>
+          <li>Landing pages, about pages, and info sites</li>
+          <li>Portfolio or showcase pages for your work</li>
+          <li>School and college projects — class demos, assignment sites, presentation pages</li>
+          <li>Tiny browser games — Tic-Tac-Toe, Snake, memory, clickers</li>
+          <li>A few sections, basic styling, mobile-friendly layout</li>
+        </ul>
+        <p class="note">Not for logins, databases, or games with lots of systems. That’s the next tier.</p>
+      </div>
+    </section>
+
+    <section class="slide split price" id="charge">
+      <div>
+        <p class="kicker">05 / charge</p>
+        <p class="amount">$3</p>
+        <h2>Interactive builds<br />with real moving parts</h2>
+        <p class="side">This is the “it actually works” tier. Buttons change state. Data sticks around. You can keep adding rooms later.</p>
+      </div>
+      <div class="panel">
+        <p>More than a pretty page. Lots of pieces talking to each other — like a mini app in the browser.</p>
+        <p class="mini">Includes</p>
+        <ul>
+          <li>Sites with many interactive sections — calculators, tabs, galleries, live UI</li>
+          <li>Workspace-style tools: dashboards, file hubs, boards you can expand</li>
+          <li>Heavier browser games — levels, scores, saves, more than one screen</li>
+          <li>A small platform started now, with room to grow later</li>
+        </ul>
+        <p class="note">Still mostly frontend. If it needs a real server, jump to Surge.</p>
+      </div>
+    </section>
+
+    <section class="slide split price" id="surge">
+      <div>
+        <p class="kicker">06 / surge</p>
+        <p class="amount">$5</p>
+        <h2>Servers, automation,<br />and super heavy projects</h2>
+        <p class="side">The job doesn’t end when you close the browser — or it’s just a lot of work. Big builds, lots of systems, the heavy stuff lives here.</p>
+      </div>
+      <div class="panel">
+        <p>Custom systems and super heavy projects: a frontend you click, a backend that runs, and builds with many moving parts. I write it so you can run it on your machine, and I’ll tell you how to start it.</p>
+        <p class="mini">Includes</p>
+        <ul>
+          <li>Python servers and APIs that actually run</li>
+          <li>Live dashboards for data, markets, or accounts</li>
+          <li>Automation scripts and tools that do a task on their own</li>
+          <li>Super heavy projects — large platforms, multi-system apps, deep browser games, full stacks</li>
+          <li>Wired systems — pages plus the engine behind them</li>
+        </ul>
+        <p class="note">I don’t host it for you, and I don’t promise trading profits. You get working code and a way to run it. Huge jobs may take longer — I’ll say so before I start.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="compare">
+      <p class="kicker">07 / pick a lane</p>
+      <h2>Three prices.<br />Pick the one that matches the job.</h2>
+      <div class="cards three compare">
+        <article>
+          <span>$1 Spark</span>
+          <h3>Show it</h3>
+          <p>A page, a tiny game, or a school / college project. Few screens. No account system. Short slot.</p>
+          <ul class="plain">
+            <li>Info / portfolio / showcase</li>
+            <li>Class and college projects</li>
+            <li>Snake, Tic-Tac-Toe, clickers</li>
+          </ul>
+        </article>
+        <article class="featured">
+          <span>$3 Charge</span>
+          <h3>Use it</h3>
+          <p>Many interactions. Saves, scores, boards, extra pages. Feels like a small product.</p>
+          <ul class="plain">
+            <li>Dashboards and tools</li>
+            <li>Deeper browser games</li>
+            <li>Expandable later</li>
+          </ul>
+        </article>
+        <article>
+          <span>$5 Surge</span>
+          <h3>Run it</h3>
+          <p>Python, servers, automation, live data, and super heavy projects with a lot of parts.</p>
+          <ul class="plain">
+            <li>APIs and backends</li>
+            <li>Scripts and dashboards</li>
+            <li>Huge / multi-system builds</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide split" id="fixes">
+      <div>
+        <p class="kicker">08 / repair</p>
+        <h2>Already have files?<br />I can patch them.</h2>
+        <p class="side">Don’t pay for a rebuild if the project already exists. Send what you have and tell me what’s broken.</p>
+      </div>
+      <div class="panel">
+        <p>Edits and bug fixes on sites, games, and scripts you already own. I open the files, find the problem, and send a working copy back.</p>
+        <ul class="plain">
+          <li>Broken layouts, buttons that do nothing, dead links</li>
+          <li>Game bugs, score issues, things that freeze or reset wrong</li>
+          <li>Small feature adds, cleanup, comments so you can read it</li>
+          <li>HTML, CSS, JavaScript, and Python when I can run it</li>
+        </ul>
+        <p class="note">Price depends on the mess and how much of the file I have to rewrite. Ask first — I’ll quote before I start.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="process">
+      <p class="kicker">09 / how a slot works</p>
+      <h2>Describe it. See a demo.<br />Pay. Then the full files.</h2>
+      <div class="steps">
+        <article>
+          <span>01</span>
+          <h3>Describe the problem</h3>
+          <p>Tell me what’s broken, what you want built, which tier, and anything else that matters. Send whatever files you already have — even a messy folder is fine. No files is also fine.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>I send proof</h3>
+          <p>You’ll get videos, pictures, and a demo of part of it — or other tests you asked for. This is so you can see it working before you pay. Not the full source yet.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>You pay</h3>
+          <p>If the demos look right, pay the listed price with PayPal or Apple Pay. Don’t send money before you’ve seen the proof and I’ve confirmed the slot.</p>
+        </article>
+        <article>
+          <span>04</span>
+          <h3>Full files + notes</h3>
+          <p>After payment clears, I send the complete file or files, plus instructions and anything else you need to know to open, run, or turn it in.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide split" id="files">
+      <div>
+        <p class="kicker">10 / what you receive</p>
+        <h2>Proof first.<br />Full files after pay.</h2>
+        <p class="side">Before you pay, you get videos, pictures, and demos. After PayPal or Apple Pay clears, you get the full source — yours to use, edit, and post.</p>
+      </div>
+      <div class="panel">
+        <p>Proof first, then the real handoff. The zip is a folder you can open on your computer. No mystery “only I can host this” setup unless the Surge job needs a server — and then I’ll write how to start that server.</p>
+        <ul class="plain">
+          <li>Before pay: videos, screenshots, a demo of a part, or tests you asked for</li>
+          <li>After pay: the full file or files — HTML, CSS, JavaScript, images, Python if needed</li>
+          <li>Instructions plus anything important to know — how to open it, run it, or turn it in</li>
+          <li>You can put it on GitHub, Netlify, or keep it as a zip</li>
+        </ul>
+        <p class="note">I don’t buy domains, set up paid hosting, or manage your PayPal. That’s on you.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="rules">
+      <p class="kicker">11 / the fine print, short</p>
+      <h2>Clear rules so<br />nobody gets burned.</h2>
+      <div class="cards two">
+        <article>
+          <span>I will</span>
+          <h3>Add a page or button for free</h3>
+          <p>After purchase, adding a page or a button is free. I’ll also fix any and all bugs for up to a month from the time of purchase.</p>
+          <p>I’ll send videos, pictures, and demos of a part of it before you pay, and I’ll tell you if the idea belongs in a higher tier first.</p>
+        </article>
+        <article>
+          <span>I won’t</span>
+          <h3>Add whole new systems after pay</h3>
+          <p>No major changes and no new systems after purchase — that’s a new job. No refund after you’ve paid, unless I can’t deliver. Need to cancel? Contact me as soon as you can. No illegal stuff, no “hack this account,” no malware.</p>
+          <p>Rush jobs only if I have a slot. If I’m full, you’re on the waitlist.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide" id="cancel">
+      <p class="kicker">12 / cancel</p>
+      <h2>Want out?<br />Tell me as soon as you can.</h2>
+      <div class="cards three">
+        <article>
+          <span>01</span>
+          <h3>Contact me fast</h3>
+          <p>If you want to cancel, message me as soon as possible. The earlier you say so, the more I can do.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>If I’m already done</h3>
+          <p>Known customers: I may just give you the project for free. New customers or large projects: I may ask for at least 50%, then I’ll scrap it. Pay that 50% cancel fee and I’ll discount your next order.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>Abandoned jobs</h3>
+          <p>If a buyer disappears and leaves a project sitting, I may throw it in for known customers for free.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="slide" id="faq">
+      <p class="kicker">13 / questions</p>
+      <h2>Quick answers.</h2>
+      <div class="faq">
+        <div>
+          <h3>How long does it take?</h3>
+          <p>Spark is usually the fastest — sites, tiny games, school and college projects. Charge and Surge take longer, especially super heavy $5 jobs. I’ll give you a time when I accept the slot — not a fake “24 hours” if it isn’t true.</p>
+        </div>
+        <div>
+          <h3>What do I send in the first message?</h3>
+          <p>Describe the problem or the job, which tier, and send whatever files you already have — if any. I’ll come back with videos, pictures, and a demo of a part of it, or other tests you ask for. Full files and instructions come after payment.</p>
+        </div>
+        <div>
+          <h3>What if I want changes after I pay?</h3>
+          <p>A new page or a new button is free. Whole new systems or major changes after purchase are not — that’s a new ask. I’ll fix any and all bugs for up to a month from the time of purchase.</p>
+        </div>
+        <div>
+          <h3>What if I need to cancel?</h3>
+          <p>Contact me as soon as possible. If I’m already done, known customers sometimes get the project for free. New or large jobs may need at least 50% — then I scrap it. Pay that fee and you get a discount on the next order. Projects a buyer abandoned may go to known customers for free.</p>
+        </div>
+        <div>
+          <h3>Can it look like a specific site?</h3>
+          <p>I can match a vibe — dark, clean, game-y — and take inspiration. I won’t clone someone else’s whole product or steal their assets.</p>
+        </div>
+        <div>
+          <h3>Do you take Apple Pay?</h3>
+          <p>Yes. PayPal and Apple Pay both work. Message me and I’ll send an Apple Pay request, or send Apple Cash to the same phone and email. Don’t pay until the demos look right and I’ve confirmed the slot.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="contact">
+      <p class="kicker">14 / book a slot</p>
+      <h2>Text, email,<br />PayPal, or Apple Pay.</h2>
+      <p class="lede contact-lede">Start with the problem, the tier, and any files you have. I’ll send demos first. Pay after those look right — then you get the full files and instructions.</p>
+      <div class="contact-grid">
+        <a class="contact-card" href="tel:67884710190">
+          <span>Phone</span>
+          <strong>(678) 847-10190</strong>
+        </a>
+        <a class="contact-card" href="mailto:voltliercommission@gmail.com?subject=Voltlier%20commission">
+          <span>Email</span>
+          <strong>voltliercommission@gmail.com</strong>
+        </a>
+        <a class="contact-card" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=voltliercommission@gmail.com&amp;currency_code=USD&amp;item_name=Voltlier%20Commission" target="_blank" rel="noopener">
+          <span>PayPal</span>
+          <strong>voltliercommission@gmail.com</strong>
+        </a>
+        <a class="contact-card" href="tel:67884710190">
+          <span>Apple Pay</span>
+          <strong>I’ll send a request</strong>
+        </a>
+      </div>
+      <p class="foot">PayPal uses the same address as email. Apple Pay: I’ll send you a request, or you can send Apple Cash to the same phone. Don’t send money until you’ve seen the demos and I’ve confirmed the slot. Full files go out after payment.</p>
+    </section>
+  </main>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const dots = [...document.querySelectorAll(".dots a")];
+    const bar = document.getElementById("progressBar");
+
+    const setActive = (id) => {
+      dots.forEach((dot) => {
+        dot.classList.toggle("is-active", dot.dataset.slide === id);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          setActive(entry.target.id);
+          const index = slides.indexOf(entry.target);
+          bar.style.width = `${((index + 1) / slides.length) * 100}%`;
+        });
+      },
+      { threshold: 0.55 }
+    );
+
+    slides.forEach((slide) => observer.observe(slide));
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      const current = dots.findIndex((dot) => dot.classList.contains("is-active"));
+      const next = event.key === "ArrowDown" ? current + 1 : current - 1;
+      if (!slides[next]) return;
+      event.preventDefault();
+      slides[next].scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
